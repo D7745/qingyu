@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>青屿 · 青岛攻略与AI行程</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">青屿<span class="city">· 青岛</span></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="home">发现</button>
+      <button class="tab" data-tab="plan">做行程 <span class="count" id="basketCount">0</span></button>
+      <button class="tab" data-tab="publish">发布</button>
+      <button class="tab" data-tab="mine">我的 <span class="count" id="favCount">0</span></button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 发现 -->
+    <section id="view-home" class="view">
+      <header class="hero">
+        <div class="hero-emoji">🌊</div>
+        <h1 id="slogan">在青岛，把想去的店，串成一天好心情</h1>
+        <p class="hero-sub">看攻略 · 收藏心动的店 · AI 一键规划路线、交通与预算</p>
+        <div class="searchbar">
+          <input id="searchInput" placeholder="搜索店名 / 标签 / 描述，如「海鲜」「看海」" />
+          <button id="searchBtn">搜索</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="filterbar">
+          <select id="districtSelect"></select>
+          <select id="sortSelect">
+            <option value="">默认排序</option>
+            <option value="rating">评分从高到低</option>
+            <option value="priceAsc">价格从低到高</option>
+            <option value="priceDesc">价格从高到低</option>
+          </select>
+          <select id="priceSelect">
+            <option value="">不限价格</option>
+            <option value="50">¥50 以内</option>
+            <option value="100">¥100 以内</option>
+            <option value="200">¥200 以内</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="container">
+        <div class="section-head">
+          <h2>值得一去</h2>
+          <span class="hint" id="placeHint"></span>
+        </div>
+        <div class="grid" id="placesGrid"></div>
+
+        <div class="section-head"><h2>大家都在发</h2></div>
+        <div class="feed" id="postsFeed"></div>
+      </div>
+    </section>
+
+    <!-- 做行程 -->
+    <section id="view-plan" class="view" hidden>
+      <div class="plan-layout">
+        <aside class="plan-side">
+          <h2>① 挑选想去的地点</h2>
+          <div class="plan-picker" id="planPicker"></div>
+        </aside>
+        <div class="plan-main">
+          <h2>② 已选（<span id="selectedCount">0</span>）</h2>
+          <div class="selected-list" id="selectedList"></div>
+          <h2>③ 告诉 AI 你的需求</h2>
+          <textarea id="requirement" rows="2" placeholder="例如：周末下午和朋友一起，想吃海鲜还想看海"></textarea>
+          <div class="form-grid">
+            <div>
+              <label>预算（人均 / 元）</label>
+              <input type="number" id="budgetInput" min="0" placeholder="如 600" />
+            </div>
+            <div>
+              <label>同行人群</label>
+              <select id="groupSelect"></select>
+            </div>
+          </div>
+          <label class="field-label">兴趣类型（可多选）</label>
+          <div class="interests" id="interests"></div>
+          <div class="days-row">
+            <span>游玩天数</span>
+            <div class="days" id="daysSelector">
+              <button class="day active" data-days="1">1 日</button>
+              <button class="day" data-days="2">2 日</button>
+              <button class="day" data-days="3">3 日</button>
+            </div>
+          </div>
+          <button class="primary" id="generateBtn">✨ 生成行程</button>
+          <div id="planResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 发布 -->
+    <section id="view-publish" class="view" hidden>
+      <div class="publish-card">
+        <h2>发布一篇攻略</h2>
+        <form id="publishForm">
+          <label>标题</label>
+          <input name="title" required maxlength="60" placeholder="给你的攻略起个标题" />
+          <label>内容</label>
+          <textarea name="content" rows="5" required maxlength="500" placeholder="分享你的推荐、路线、心得…"></textarea>
+          <div class="form-row">
+            <div>
+              <label>标签（空格分隔）</label>
+              <input name="tags" placeholder="美食 看海 亲子" />
+            </div>
+            <div>
+              <label>封面表情</label>
+              <input name="emoji" value="🍃" maxlength="2" />
+            </div>
+          </div>
+          <label>作者名</label>
+          <input name="author" id="authorInput" placeholder="你的昵称" />
+          <button type="submit" class="primary">发布</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section id="view-mine" class="view" hidden>
+      <div class="container">
+        <div class="section-head"><h2>我的收藏</h2><span class="hint" id="favHint"></span></div>
+        <div class="grid" id="favGrid"></div>
+        <div class="section-head"><h2>历史行程</h2><button class="ghost" id="clearPlans">清空</button></div>
+        <div id="savedPlans"></div>
+        <div class="section-head"><h2>我的发布</h2></div>
+        <div class="feed" id="myPosts"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 地点详情 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-mask" id="modalMask"></div>
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <!-- 攻略详情 -->
+  <div class="modal" id="postModal" hidden>
+    <div class="modal-mask" id="postModalMask"></div>
+    <div class="modal-card" id="postModalCard"></div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- 顺序：数据 → 引擎 → 应用（都是普通 <script>，无需模块/后端） -->
+  <script src="data-global.js"></script>
+  <script src="planner-global.js"></script>
+  <script src="browser-app.js"></script>
+</body>
+</html>
